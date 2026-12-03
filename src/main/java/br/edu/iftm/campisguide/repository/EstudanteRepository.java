@@ -91,4 +91,13 @@ public class EstudanteRepository {
         String sql = "DELETE FROM estudante WHERE id = ?";
         jdbcTemplate.update(sql, id);
     }
+
+    public Optional<Estudante> buscarPorMatricula(String matricula) {
+        if (matricula == null) {
+            return Optional.empty();
+        }
+        String sql = "SELECT id, nome, matricula, email, senha, curso FROM estudante "
+                   + "WHERE TRIM(matricula) = TRIM(?)";
+        return jdbcTemplate.query(sql, rowMapper, matricula).stream().findFirst();
+    }
 }

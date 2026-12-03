@@ -52,17 +52,27 @@ public class EstudanteController {
             return "estudantes/formulario";
         }
 
-        boolean novo = estudante.getId() == null;
-        estudanteService.salvar(estudante);
+        try {
+            boolean novo = estudante.getId() == null;
+            estudanteService.salvar(estudante);
 
-        if (novo) {
-            redirectAttributes.addFlashAttribute(
-                    "mensagem", "Cadastro realizado com sucesso! Faça login para continuar.");
-            return "redirect:/login";
-        } else {
-            redirectAttributes.addFlashAttribute(
-                    "mensagem", "Estudante atualizado com sucesso!");
-            return "redirect:/estudantes/listar";
+            if (novo) {
+                redirectAttributes.addFlashAttribute(
+                        "mensagem", "Cadastro realizado com sucesso! Faça login para continuar.");
+                return "redirect:/login";
+            } else {
+                redirectAttributes.addFlashAttribute(
+                        "mensagem", "Estudante atualizado com sucesso!");
+                return "redirect:/estudantes/listar";
+            }
+        } catch (IllegalArgumentException e) {
+            String[] partes = e.getMessage().split(":", 2);
+            if (partes.length == 2) {
+                result.rejectValue(partes[0], "erro.duplicado", partes[1]);
+            } else {
+                result.reject("erro.negocio", e.getMessage());
+            }
+            return "estudantes/formulario";
         }
     }
 
