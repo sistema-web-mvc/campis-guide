@@ -1,6 +1,6 @@
-
 <!DOCTYPE html>
 <html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -32,7 +32,7 @@
             position: absolute;
             width: 450px;
             height: 450px;
-            background: rgba(255,255,255,0.08);
+            background: rgba(255, 255, 255, 0.08);
             border-radius: 50%;
             top: -150px;
             left: -120px;
@@ -43,7 +43,7 @@
             position: absolute;
             width: 400px;
             height: 400px;
-            background: rgba(255,255,255,0.08);
+            background: rgba(255, 255, 255, 0.08);
             border-radius: 50%;
             bottom: -180px;
             right: -100px;
@@ -57,7 +57,7 @@
             background: white;
             padding: 45px 40px;
             border-radius: 22px;
-            box-shadow: 0 15px 45px rgba(0,0,0,0.2);
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
             position: relative;
             z-index: 1;
             animation: aparecer 0.7s ease;
@@ -146,7 +146,7 @@
 
         .campo input:focus {
             border-color: #0878d1;
-            box-shadow: 0 0 0 3px rgba(8,120,209,0.1);
+            box-shadow: 0 0 0 3px rgba(8, 120, 209, 0.1);
         }
 
         .campo input::placeholder {
@@ -206,7 +206,7 @@
 
         .btn-entrar:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 15px rgba(8,120,209,0.3);
+            box-shadow: 0 6px 15px rgba(8, 120, 209, 0.3);
         }
 
         /* DIVISOR */
@@ -271,7 +271,6 @@
                 font-size: 25px;
             }
         }
-
     </style>
 </head>
 
@@ -283,8 +282,8 @@
             Campi's <span>Guide</span>
         </div>
 
-        <p th:if="${mensagem}" th:text="${mensagem}"
-           style="color: #16803c; text-align: center; margin-bottom: 15px;"></p>
+        <p th:if="${mensagem}" th:text="${mensagem}" style="color: #16803c; text-align: center; margin-bottom: 15px;">
+        </p>
 
         <div class="icone-login">
             🔒
@@ -298,44 +297,29 @@
 
         <form th:action="@{/login}" method="POST" id="formLogin">
 
-    <div class="campo">
-        <label for="email">E-mail</label>
-        <input
-            type="email"
-            id="email"
-            name="email"
-            placeholder="Digite seu e-mail"
-            required
-        >
-    </div>
+            <div class="campo">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" placeholder="Digite seu e-mail" required>
+            </div>
 
-    <div class="campo">
-        <label for="senha">Senha</label>
+            <div class="campo">
+                <label for="senha">Senha</label>
 
-        <div class="senha-container">
-            <input
-                type="password"
-                id="senha"
-                name="senha"
-                placeholder="Digite sua senha"
-                required
-            >
+                <div class="senha-container">
+                    <input type="password" id="senha" name="senha" placeholder="Digite sua senha" required>
 
-            <span class="mostrar-senha"
-                  onclick="mostrarSenha()"
-                  id="olho">👁</span>
-        </div>
-    </div>
+                    <span class="mostrar-senha" onclick="mostrarSenha()" id="olho">👁</span>
+                </div>
+            </div>
 
-    <p th:if="${erro}" th:text="${erro}"
-       style="color: red; margin-bottom: 15px;">
-    </p>
+            <p th:if="${erro}" th:text="${erro}" style="color: red; margin-bottom: 15px;">
+            </p>
 
-    <button type="submit" class="btn-entrar">
-        Entrar
-    </button>
+            <button type="submit" class="btn-entrar">
+                Entrar
+            </button>
 
-</form>
+        </form>
 
         <div class="divisor">
             ou
@@ -377,4 +361,5 @@
     </script>
 
 </body>
+
 </html>

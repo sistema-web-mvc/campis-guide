@@ -1,17 +1,24 @@
-
 <!DOCTYPE html>
 <html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+
 <body>
 
-<header th:fragment="cabecalho">
-    <nav class="navbar navbar-dark" style="background-color: #174b75;">
-        <div class="container">
-            <a class="navbar-brand fw-bold" th:href="@{/estudantes}">
-                Campus Guide
-            </a>
-        </div>
-    </nav>
-</header>
+    <header th:fragment="cabecalho">
+        <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: #174b75;">
+            <div class="container">
+                <a class="navbar-brand fw-bold" th:href="@{/index}">
+                    Campi's <span style="color: #35a7a0;">Guide</span>
+                </a>
+
+                <div class="d-flex gap-3 align-items-center">
+                    <a class="nav-link text-white" th:href="@{/index}">Mapa</a>
+                    <a class="nav-link text-white" th:href="@{/estudantes/listar}">Estudantes</a>
+                    <a class="btn btn-sm btn-outline-light" th:href="@{/logout}">Sair</a>
+                </div>
+            </div>
+        </nav>
+    </header>
 
 </body>
+
 </html>

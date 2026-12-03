@@ -1,14 +1,14 @@
 package br.edu.iftm.campisguide.controller;
 
-import br.edu.iftm.campisguide.model.Estudante;
-import br.edu.iftm.campisguide.repository.EstudanteRepository;
-import jakarta.servlet.http.HttpSession;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+
+import br.edu.iftm.campisguide.repository.EstudanteRepository;
+import jakarta.servlet.http.HttpSession;
+import lombok.RequiredArgsConstructor;
 
 @Controller
 @RequiredArgsConstructor
@@ -17,7 +17,7 @@ public class LoginController {
     private final EstudanteRepository estudanteRepository;
 
     // A tela inicial do sistema é o login.
-    @GetMapping({"/", "/login"})
+    @GetMapping({ "/", "/login" })
     public String telaLogin(HttpSession session) {
         if (session.getAttribute("estudanteLogado") != null) {
             return "redirect:/index";
