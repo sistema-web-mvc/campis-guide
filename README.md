@@ -1,84 +1,178 @@
-# 📍 Campi's Guide (Indoor Navigation System)
+# 📍 Campis Guide — Sistema de Navegação Interna
 
-> **Solução inteligente de navegação e localização interna para campi universitários e grandes espaços.**
-
----
-
-## 📌 1. Visão Geral e Problema
-
-Em complexos educacionais de grande porte como o **IFTM (Instituto Federal do Triângulo Mineiro)**, é comum que alunos (especialmente ingressantes), visitantes e servidores se sintam perdidos ao tentar localizar salas de aula, laboratórios, auditórios ou até mesmo colegas e professores.
-
-### ❓ A Dor do Usuário
-* **Orientação Deficiente:** Soluções tradicionais de GPS (como Google Maps ou Waze) não possuem mapeamento detalhado da planta interna (*indoor*) de edifícios.
-* **Falta de Autonomia:** Atualmente, os usuários recorrem a pedir informações verbais a terceiros — processo ineficiente, por vezes constrangedor e propenso a orientações imprecisas.
-* **Perda de Tempo:** Dificuldade para encontrar salas e pontos de interesse específicos no tempo adequado.
+**Sistema web de localização e navegação interna desenvolvido para facilitar a orientação de alunos, servidores e visitantes no campus do IFTM.**
 
 ---
 
-## 🎯 2. Objetivos do Projeto
+## 📌 1. Descrição do Projeto
 
-### 🎯 Objetivo Principal
-Desenvolver uma plataforma de navegação interna acessível e interativa que guie os usuários dentro do campus do IFTM em tempo real, fornecendo rotas precisas até salas, setores e pessoas.
+O **Campis Guide** é uma aplicação web desenvolvida com o objetivo de facilitar a localização de ambientes dentro do campus do Instituto Federal do Triângulo Mineiro (IFTM).
 
-### 🎯 Objetivos Específicos
-- 🗺️ **Mapeamento 2D/3D & Street View:** Apresentar a planta georreferenciada do campus com transição para navegação panorâmica (*Street View* interno).
-- 🚶 **Cálculo Dinâmico de Rotas:** Fornecer caminhos otimizados entre a posição atual do usuário e o destino final.
-- ♿ **Acessibilidade:** Priorizar rotas adaptadas (uso de elevadores e rampas em vez de escadas) quando solicitado.
-- 🔍 **Busca Integrada:** Permitir encontrar salas, banheiros, setores administrativos e pessoas no campus.
+Em instituições com diversos laboratórios, salas de aula, setores administrativos e espaços de convivência, encontrar um local específico pode ser uma dificuldade, principalmente para alunos ingressantes e visitantes.
 
----
+A aplicação oferece uma planta interativa do campus, permitindo consultar locais, selecionar destinos e visualizar caminhos para chegar até eles.
 
-## 👤 3. Público-Alvo e Casos de Uso
+O sistema também conta com cadastro e leitura de QR Codes para identificar locais do campus e iniciar o processo de navegação.
 
-| Público | Necessidade Principal |
-| :--- | :--- |
-| **Alunos Ingressantes / Veteranos** | Localizar salas de aula, laboratórios, blocos e colegas dentro do campus. |
-| **Visitantes / Comunidade** | Guiar-se de forma autônoma até eventos, auditórios e secretarias. |
-| **Pessoas com Mobilidade Reduzida** | Encontrar rotas acessíveis com rampas e elevadores desobstruídos. |
+### 🎯 Objetivo
+
+Desenvolver uma solução que facilite a locomoção dentro do campus, tornando a localização de salas e outros ambientes mais simples, visual e acessível.
 
 ---
 
-## 🛠️ 4. Requisitos do Sistema
+## 🛠️ 2. Funcionalidades Implementadas
 
-### 📋 Requisitos Funcionais (RF)
+- 🗺️ **Mapa do campus:** exibição da planta do campus em uma interface web.
+- 🔍 **Busca de ambientes:** possibilidade de localizar salas e outros pontos de interesse.
+- 🚶 **Cálculo de rotas:** cálculo de caminhos entre locais cadastrados no sistema.
+- 📍 **Representação de caminhos:** utilização de pontos e coordenadas para representar os trajetos nos corredores.
+- 📌 **Configuração do mapa:** cadastro e configuração das coordenadas dos locais na planta.
+- 🛣️ **Configuração de corredores:** cadastro de pontos intermediários utilizados na representação das rotas.
+- 📱 **QR Codes:** cadastro e identificação de códigos associados aos locais do campus.
+- 👩‍🎓 **Gerenciamento de estudantes:** listagem e gerenciamento de estudantes por meio da estrutura MVC.
 
-- [ ] **RF-01 (Mapa Interativo):** O aplicativo deve exibir a planta digitalizada do campus com controles de zoom, pan e alternância entre andares.
-- [ ] **RF-02 (Modo Street View):** Ao ampliar o mapa até um determinado nível de zoom, o app deve transicionar automaticamente para a visão imersiva (Street View).
-- [ ] **RF-03 (Pesquisa de Pontos de Interesse):** O sistema deve permitir a busca por código de sala, nome de setor, banheiros ou nome de pessoas.
-- [ ] **RF-04 (Tracejo de Rotas):** O aplicativo deve calcular e desenhar a rota ideal no mapa a partir do ponto atual do usuário até o destino selecionado.
-- [ ] **RF-05 (Rotas de Acessibilidade):** O usuário deve poder filtrar rotas para priorizar caminhos acessíveis (elevadores e rampas).
-- [ ] **RF-06 (Localização em Tempo Real):** O sistema deve identificar o posicionamento interno (*indoor positioning*) do dispositivo com precisão métrica.
+### Funcionalidades futuras
 
-### 📋 Requisitos Não-Funcionais (RNF)
+Algumas funcionalidades fazem parte da proposta de evolução do projeto, mas não devem ser consideradas implementadas nesta versão:
 
-- [ ] **RNF-01 (Precisão):** O posicionamento indoor deve garantir uma margem de precisão entre 1 e 3 metros.
-- [ ] **RNF-02 (Desempenho):** O carregamento da planta e o cálculo da rota devem ocorrer em no máximo 2 segundos.
-- [ ] **RNF-03 (Usabilidade):** A interface deve permitir iniciar a navegação em menos de 3 toques/interações.
-- [ ] **RNF-04 (Compatibilidade):** A solução deve ser acessível via navegadores web (WebApp/QR Code) e/ou aplicativo móvel leve (Android/iOS).
-- [ ] **RNF-05 (Escalabilidade):** A arquitetura da malha de rotas deve permitir o fácil cadastramento de novos prédios ou andares.
-
----
-
-## ⚙️ 5. Tecnologias de Navegação Indoor (Estudo Técnico)
-
-Para substituir a ausência de sinal GPS no interior dos edifícios, a solução adota uma abordagem híbrida:
-
-1. **Digitalização & Georreferenciamento:** Conversão da planta baixa (CAD/BIM) para formatos vetoriais web interativos (GeoJSON / IMDF).
-2. **Malha de Rotas (Graph Routing):** Grafo de rotas invisíveis interligando corredores, portas, escadas e elevadores.
-3. **Posicionamento Interno (Indoor Positioning):**
-   * **Beacons BLE (Bluetooth Low Energy):** Dispositivos transmissores fixados no teto/paredes para triagulação precisa via Bluetooth.
-   * **Wi-Fi Fingerprinting:** Leitura da variação e intensidade do sinal dos roteadores já existentes no campus.
+- Localização interna em tempo real por Bluetooth ou Wi-Fi.
+- Navegação panorâmica semelhante ao Street View.
+- Visualização tridimensional do campus.
+- Filtro de rotas acessíveis por rampas e elevadores.
+- Localização e busca de amigos em tempo real.
 
 ---
 
-## 👥 6. Equipe de Desenvolvimento
+## 💻 3. Tecnologias Utilizadas
 
-* **Laila Cristina Ribeiro Alves**
-* **Matheus**
-* **Lázaro**
-* **Gabriel**
-* **Victor**
+- **Java:** linguagem principal da aplicação.
+- **Spring Boot:** estrutura para desenvolvimento do backend.
+- **Spring MVC:** organização das requisições e controladores.
+- **JdbcTemplate:** comunicação com o banco de dados.
+- **Thymeleaf:** integração entre backend e páginas HTML.
+- **HTML5:** estrutura das páginas.
+- **CSS3:** estilização e organização visual.
+- **JavaScript:** interações e funcionalidades da interface.
+- **SQL / H2:** estruturação e armazenamento dos dados.
+
+### Organização do projeto
+
+A aplicação utiliza o padrão MVC, separando suas responsabilidades em:
+
+- **Model:** representação das entidades do sistema.
+- **Repository:** acesso e operações no banco de dados.
+- **Service:** regras de negócio.
+- **Controller:** tratamento das requisições.
+- **Templates:** páginas HTML com Thymeleaf.
+- **Static:** arquivos CSS, imagens e demais recursos estáticos.
 
 ---
 
-*Projeto desenvolvido com foco na facilidade de locomoção e acessibilidade no campus IFTM.*
+## ⚙️ 4. Como Executar o Projeto
+
+### Pré-requisitos
+
+- Java JDK instalado.
+- Git instalado.
+- Visual Studio Code ou outra IDE compatível com Java.
+- Extensões de Java e Spring Boot, caso utilize o VS Code.
+
+### 1. Clonar o repositório
+
+```bash
+git clone https://github.com/sistema-web-mvc/campis-guide.git
+```
+
+### 2. Entrar na pasta do projeto
+
+```bash
+cd campis-guide
+```
+
+### 3. Executar a aplicação
+
+No Windows, utilizando o Maven Wrapper:
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+Em sistemas Linux ou macOS:
+
+```bash
+./mvnw spring-boot:run
+```
+
+### 4. Acessar no navegador
+
+Após iniciar a aplicação, acesse:
+
+```text
+http://localhost:8080
+```
+
+A aplicação será executada localmente.
+
+---
+
+## 🌐 5. Link Online
+
+**Repositório no GitHub:**
+
+https://github.com/sistema-web-mvc/campis-guide
+
+**Aplicação publicada:**
+
+Ainda não há um endereço público de implantação confirmado. Para utilizar o sistema nesta versão, siga as instruções de execução local.
+
+---
+
+## 📸 6. Capturas de Tela
+
+Adicione nesta seção imagens das principais telas da aplicação.
+
+### Página inicial
+
+![Página inicial](docs/screenshots/pagina-inicial.png)
+
+### Encontrar sala
+
+![Encontrar sala](docs/screenshots/encontrar-sala.png)
+
+### Visualização da rota
+
+![Visualização da rota](docs/screenshots/rota.png)
+
+### Configuração do mapa
+
+![Configuração do mapa](docs/screenshots/configurar-mapa.png)
+
+### Configuração dos corredores
+
+![Configuração dos corredores](docs/screenshots/configurar-corredores.png)
+
+### Gerenciamento de QR Codes
+
+![Gerenciamento de QR Codes](docs/screenshots/qrcodes.png)
+
+> **Observação:** os caminhos acima são sugestões para organizar as capturas. Crie a pasta `docs/screenshots` e coloque nela as imagens correspondentes para que apareçam no README.
+
+---
+
+## 👥 7. Equipe de Desenvolvimento
+
+- **Laila Cristina Ribeiro Alves**
+- Matheus
+- Lázaro
+- Gabriel
+- Victor
+
+---
+
+## 🎓 8. Considerações Finais
+
+O Campis Guide busca oferecer uma alternativa prática para a localização e navegação em ambientes internos do campus do IFTM.
+
+A aplicação utiliza uma planta do campus, cadastro de locais, coordenadas e caminhos para representar trajetos entre diferentes ambientes. O projeto possui possibilidade de expansão para incorporar novas tecnologias de localização interna e recursos de acessibilidade.
+
+**Projeto desenvolvido com foco na facilidade de locomoção, organização e orientação dentro do campus IFTM.**
