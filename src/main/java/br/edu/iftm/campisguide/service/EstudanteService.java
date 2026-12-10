@@ -8,11 +8,13 @@ import org.springframework.web.server.ResponseStatusException;
 
 import br.edu.iftm.campisguide.model.Estudante;
 import br.edu.iftm.campisguide.repository.EstudanteRepository;
-import lombok.RequiredArgsConstructor;
 
 @Service
-@RequiredArgsConstructor
 public class EstudanteService {
+    public EstudanteService(EstudanteRepository estudanteRepository) {
+        this.estudanteRepository = estudanteRepository;
+    }
+
 
     private final EstudanteRepository estudanteRepository;
 
@@ -29,6 +31,18 @@ public class EstudanteService {
     }
 
     public void salvar(Estudante estudante) {
+        if (estudante == null) {
+            throw new IllegalArgumentException("Os dados do estudante são obrigatórios.");
+        }
+
+        estudante.setNome(estudante.getNome().trim());
+        estudante.setMatricula(estudante.getMatricula().trim());
+        estudante.setEmail(estudante.getEmail().trim().toLowerCase());
+        estudante.setCurso(estudante.getCurso().trim());
+
+        if (estudante.getId() != null) {
+            buscarPorIdOuFalhar(estudante.getId());
+        }
         validarDuplicidade(estudante);
 
         if (estudante.getId() == null) {

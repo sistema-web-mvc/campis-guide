@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecalho('Configurar pontos - Campis Guide', '/css/configurar-mapa.css')}"></head>
+<body>
+<header class="py-3" style="background:#174b75"><div class="container d-flex justify-content-between"><a th:href="@{/}" class="text-white text-decoration-none fw-bold fs-4">Campi's Guide</a><a th:href="@{/}" class="text-white">Voltar</a></div></header>
+<main class="container py-4">
+    <section class="painel mb-3">
+        <h2>Configurar pontos no mapa</h2>
+        <p class="text-secondary">Selecione um local e clique na posição correspondente dele na planta. Repita para cada local que aparecer no trajeto.</p>
+        <label for="localId" class="form-label fw-semibold">Local que será marcado</label>
+        <select id="localId" class="form-select mb-3"><option value="">Selecione um local</option><option th:each="local : ${locais}" th:value="${local.id}" th:text="|${local.nome} (ID ${local.id})|"></option></select>
+        <p id="mensagem" class="mb-0 text-secondary" aria-live="polite">Escolha um local e clique na planta para marcar sua posição.</p>
+    </section>
+    <div id="area"><img id="planta" th:src="@{/img/planta-campus.webp}" alt="Planta do campus"><span id="marcador"></span></div>
+</main>
+<script>
+const area=document.getElementById('area'), img=document.getElementById('planta'), select=document.getElementById('localId'), marcador=document.getElementById('marcador'), mensagem=document.getElementById('mensagem');
+area.addEventListener('click',async e=>{
+    if(!select.value){mensagem.textContent='Primeiro selecione um local.';mensagem.className='text-danger';return;}
+    const rect=img.getBoundingClientRect();
+    const x=Math.max(0,Math.min(100,(e.clientX-rect.left)/rect.width*100));
+    const y=Math.max(0,Math.min(100,(e.clientY-rect.top)/rect.height*100));
+    marcador.style.left=(x/100*img.width)+'px';marcador.style.top=(y/100*img.height)+'px';marcador.style.display='block';
+    try{
+        const resposta=await fetch('/api/locais/'+select.value+'/coordenadas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({x,y})});
+        const dados=await resposta.json();
+        if(!resposta.ok)throw new Error(dados.mensagem||'Não foi possível salvar.');
+        mensagem.textContent='Posição de '+select.options[select.selectedIndex].text+' salva! Selecione o próximo local.';mensagem.className='text-success';
+    }catch(erro){mensagem.textContent=erro.message;mensagem.className='text-danger';}
+});
+</script>
+</body>
+</html>

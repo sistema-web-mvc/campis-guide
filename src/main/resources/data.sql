@@ -33,12 +33,12 @@ INSERT INTO local (nome, tipo, andar) VALUES
 ('CAPNE', 'Secretaria', 1);
 
 
-INSERT INTO estudante (nome, matricula, email, senha, curso) VALUES
-('Laila', '14486152670', 'laila.alves@estudante.iftm.edu.br', 'laila123', 'Sistemas para Internet'),
-('Matheus', '14587159640', 'matheus.roldao@estudante.iftm.edu.br', 'matheus123', 'Sistemas para Internet'),
-('Lazaro', '12365489752', 'lazaro.araujo@estudante.iftm.edu.br', 'lazaro123', 'Sistemas para Internet'),
-('Gabriel', '14589632175', 'gabriel.st@estudante.iftm.edu.br', 'gabriel123', 'Sistemas para Internet'),
-('Victor', '18879456238', 'victor.caua@estudante.iftm.edu.br', 'victor123', 'Sistemas para Internet');
+INSERT INTO estudante (nome, matricula, email, curso) VALUES
+('Laila', '14486152670', 'laila.alves@estudante.iftm.edu.br', 'Sistemas para Internet'),
+('Matheus', '14587159640', 'matheus.roldao@estudante.iftm.edu.br', 'Sistemas para Internet'),
+('Lazaro', '12365489752', 'lazaro.araujo@estudante.iftm.edu.br', 'Sistemas para Internet'),
+('Gabriel', '14589632175', 'gabriel.st@estudante.iftm.edu.br', 'Sistemas para Internet'),
+('Victor', '18879456238', 'victor.caua@estudante.iftm.edu.br', 'Sistemas para Internet');
 
 
 
@@ -83,3 +83,16 @@ INSERT INTO caminho (origem, destino, distancia) VALUES
 -- Cantina <-> Banheiro PCD
 (5, 11, 2120),
 (11, 5, 2120);
+
+
+-- QR Codes usados na apresentacao: Cantina e Laboratorio 4.
+INSERT INTO qrcode (codigo, local_id) VALUES
+('CANTINA-001', 5),
+('LAB4-001', 27);
+
+-- Coordenadas que ja estavam salvas na planta anterior (percentuais da imagem).
+-- O Laboratorio 1 deve ser marcado novamente em /configurar-mapa.
+UPDATE local SET coordenada_x = 23.25, coordenada_y = 52.37579561527581 WHERE id = 5;
+UPDATE local SET coordenada_x = 48.65, coordenada_y = 27.198992220650638 WHERE id = 25;
+UPDATE local SET coordenada_x = 53.75, coordenada_y = 27.62332036775106 WHERE id = 26;
+UPDATE local SET coordenada_x = 59.05, coordenada_y = 28.75486209335219 WHERE id = 27;
