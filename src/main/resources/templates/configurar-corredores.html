@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecalho('Configurar corredores - Campis Guide', '/css/configurar-corredores.css')}"></head>
+<body>
+<header class="py-3" style="background:#174b75"><div class="container d-flex justify-content-between"><a href="/" class="text-white text-decoration-none fw-bold fs-4">Campi's Guide</a><a href="/" class="text-white">Voltar</a></div></header>
+<main class="container py-4">
+    <section class="painel mb-3">
+        <h2>Marcar o caminho pelos corredores</h2>
+        <p class="text-secondary">Escolha uma conexão e clique na planta seguindo o corredor, na ordem em que o aluno deve caminhar. Marque vários pontos nas curvas para a linha acompanhar o trajeto.</p>
+        <label class="form-label fw-semibold" for="caminho">Trecho que será configurado</label>
+        <select id="caminho" class="form-select mb-3">
+            <option value="">Selecione a ligação</option>
+            <option th:each="c : ${caminhos}" th:value="${c.id}" th:text="|${c.origem} → ${c.destino} (conexão ${c.id})|"></option>
+        </select>
+        <div class="d-flex gap-2 flex-wrap mb-3">
+            <button class="btn btn-outline-secondary" id="desfazer" type="button">Desfazer último ponto</button>
+            <button class="btn btn-outline-danger" id="limpar" type="button">Limpar pontos</button>
+            <button class="btn btn-primary" id="salvar" type="button">Salvar caminho do corredor</button>
+        </div>
+        <p id="mensagem" class="mb-0 text-secondary" aria-live="polite">Selecione uma ligação para começar. Os pontos são salvos separadamente para cada sentido.</p>
+        <p class="small text-muted mt-2 mb-0">Dica: clique no centro do corredor e marque cada curva. Não é necessário clicar nos ambientes, pois a origem e o destino já são os pontos cadastrados.</p>
+    </section>
+    <div id="area"><img id="planta" th:src="@{/img/planta-campus.webp}" alt="Planta baixa do campus"><svg id="camada" viewBox="0 0 2000 1414"></svg></div>
+</main>
+<script>
+const area=document.getElementById('area'), img=document.getElementById('planta'), svg=document.getElementById('camada');
+const select=document.getElementById('caminho'), msg=document.getElementById('mensagem');
+let pontos=[];
+function desenhar(){
+    svg.innerHTML=''; const w=img.naturalWidth||2000,h=img.naturalHeight||1414;
+    svg.setAttribute('viewBox',`0 0 ${w} ${h}`); svg.style.height=(1200*h/w)+'px';
+    if(!pontos.length)return;
+    const ns='http://www.w3.org/2000/svg';
+    if(pontos.length>1){const linha=document.createElementNS(ns,'polyline');linha.setAttribute('points',pontos.map(p=>`${p.x/100*w},${p.y/100*h}`).join(' '));linha.setAttribute('fill','none');linha.setAttribute('stroke','#1677e8');linha.setAttribute('stroke-width','13');linha.setAttribute('stroke-linecap','round');linha.setAttribute('stroke-linejoin','round');svg.appendChild(linha);}
+    pontos.forEach((p,i)=>{const c=document.createElementNS(ns,'circle');c.setAttribute('cx',p.x/100*w);c.setAttribute('cy',p.y/100*h);c.setAttribute('r','12');c.setAttribute('fill','#1677e8');c.setAttribute('stroke','white');c.setAttribute('stroke-width','4');svg.appendChild(c);});
+}
+async function carregar(){
+    pontos=[]; desenhar();
+    if(!select.value){msg.textContent='Selecione uma ligação.';return;}
+    try{const r=await fetch('/api/caminhos/'+select.value+'/pontos');if(!r.ok)throw new Error();pontos=await r.json();desenhar();msg.textContent=pontos.length+' ponto(s) de corredor carregado(s). Você pode continuar editando.';}
+    catch(e){msg.textContent='Não foi possível carregar os pontos.';}
+}
+select.addEventListener('change',carregar);
+area.addEventListener('click',e=>{
+    if(!select.value){msg.textContent='Primeiro selecione uma ligação.';return;}
+    const rect=img.getBoundingClientRect();
+    const x=Math.max(0,Math.min(100,(e.clientX-rect.left)/rect.width*100));
+    const y=Math.max(0,Math.min(100,(e.clientY-rect.top)/rect.height*100));
+    pontos.push({x,y});desenhar();msg.textContent=pontos.length+' ponto(s) marcado(s). Continue seguindo o corredor.';
+});
+document.getElementById('desfazer').addEventListener('click',()=>{pontos.pop();desenhar();msg.textContent='Último ponto removido. Total: '+pontos.length;});
+document.getElementById('limpar').addEventListener('click',()=>{pontos=[];desenhar();msg.textContent='Pontos removidos da tela. Clique em Salvar para atualizar o banco.';});
+document.getElementById('salvar').addEventListener('click',async()=>{
+    if(!select.value){msg.textContent='Selecione uma ligação.';return;}
+    try{const r=await fetch('/api/caminhos/'+select.value+'/pontos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pontos)});const d=await r.json();if(!r.ok)throw new Error(d.mensagem||'Falha ao salvar.');msg.textContent=d.mensagem;}
+    catch(e){msg.textContent=e.message;}
+});
+</script>
+</body>
+</html>

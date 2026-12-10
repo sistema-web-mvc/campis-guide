@@ -10,11 +10,13 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 import br.edu.iftm.campisguide.model.Estudante;
-import lombok.RequiredArgsConstructor;
 
 @Repository
-@RequiredArgsConstructor
 public class EstudanteRepository {
+    public EstudanteRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -32,7 +34,6 @@ public class EstudanteRepository {
             rs.getString("nome"),
             rs.getString("matricula"),
             rs.getString("email"),
-            rs.getString("senha"),
             rs.getString("curso"));
 
     public List<Estudante> buscarComFiltroEOrdenacao(String busca, String ordenarPor, String direcao) {
@@ -43,13 +44,13 @@ public class EstudanteRepository {
                 : "ASC";
 
         if (busca == null || busca.isBlank()) {
-            String sql = "SELECT id, nome, matricula, email, senha, curso FROM estudante ORDER BY "
+            String sql = "SELECT id, nome, matricula, email, curso FROM estudante ORDER BY "
                     + colunaSegura + " " + direcaoSegura;
             return jdbcTemplate.query(sql, rowMapper);
         }
 
         String termo = "%" + busca.trim() + "%";
-        String sql = "SELECT id, nome, matricula, email, senha, curso FROM estudante "
+        String sql = "SELECT id, nome, matricula, email, curso FROM estudante "
                 + "WHERE LOWER(nome) LIKE LOWER(?) OR matricula LIKE ? "
                 + "ORDER BY " + colunaSegura + " " + direcaoSegura;
 
@@ -57,32 +58,30 @@ public class EstudanteRepository {
     }
 
     public Optional<Estudante> buscarPorId(Long id) {
-        String sql = "SELECT id, nome, matricula, email, senha, curso FROM estudante WHERE id = ?";
+        String sql = "SELECT id, nome, matricula, email, curso FROM estudante WHERE id = ?";
         return jdbcTemplate.query(sql, rowMapper, id).stream().findFirst();
     }
 
     public Optional<Estudante> buscarPorEmail(String email) {
-        String sql = "SELECT id, nome, matricula, email, senha, curso FROM estudante WHERE email = ?";
+        String sql = "SELECT id, nome, matricula, email, curso FROM estudante WHERE LOWER(email) = LOWER(?)";
         return jdbcTemplate.query(sql, rowMapper, email).stream().findFirst();
     }
 
     public void salvar(Estudante estudante) {
-        String sql = "INSERT INTO estudante (nome, matricula, email, senha, curso) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO estudante (nome, matricula, email, curso) VALUES (?, ?, ?, ?)";
         jdbcTemplate.update(sql,
                 estudante.getNome(),
                 estudante.getMatricula(),
                 estudante.getEmail(),
-                estudante.getSenha(),
                 estudante.getCurso());
     }
 
     public void atualizar(Estudante estudante) {
-        String sql = "UPDATE estudante SET nome = ?, matricula = ?, email = ?, senha = ?, curso = ? WHERE id = ?";
+        String sql = "UPDATE estudante SET nome = ?, matricula = ?, email = ?, curso = ? WHERE id = ?";
         jdbcTemplate.update(sql,
                 estudante.getNome(),
                 estudante.getMatricula(),
                 estudante.getEmail(),
-                estudante.getSenha(),
                 estudante.getCurso(),
                 estudante.getId());
     }
@@ -96,7 +95,7 @@ public class EstudanteRepository {
         if (matricula == null) {
             return Optional.empty();
         }
-        String sql = "SELECT id, nome, matricula, email, senha, curso FROM estudante "
+        String sql = "SELECT id, nome, matricula, email, curso FROM estudante "
                    + "WHERE TRIM(matricula) = TRIM(?)";
         return jdbcTemplate.query(sql, rowMapper, matricula).stream().findFirst();
     }

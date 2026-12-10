@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecalho('QR Codes - Campis Guide', '/css/qrcodes.css')}"></head>
+<body class="bg-light">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<header class="py-3" style="background:#174b75"><div class="container d-flex justify-content-between">
+    <a th:href="@{/}" class="text-white text-decoration-none fw-bold fs-4">Campis's Guide</a>
+    <a th:href="@{/}" class="text-white">Voltar ao mapa</a>
+</div></header>
+<main class="container py-4">
+    <h2 style="color:#174b75">QR Codes cadastrados</h2>
+    <p class="text-secondary">Estes são os dois códigos cadastrados no banco para a apresentação. Cada um identifica o local de origem.</p>
+    <div class="row g-3">
+        <div class="col-sm-6 col-lg-4" th:each="qr : ${qrcodes}">
+            <div class="card shadow-sm h-100 qr-card">
+                <div class="card-body text-center">
+                    <h5 th:text="${qr.nomeLocal}"></h5>
+                    <p class="text-secondary small" th:text="|Identificador: ${qr.codigo}|"></p>
+                    <div class="qr" th:id="${'qr-' + qr.id}"></div>
+                    <code th:text="|CAMPUS_GUIDE:QR:${qr.codigo}|"></code>
+                    <button class="btn btn-sm btn-outline-primary mt-3" type="button" th:attr="onclick=|imprimir('${qr.id}')|">Imprimir este QR</button>
+                </div>
+            </div>
+            <script th:inline="javascript">
+                new QRCode(document.getElementById('qr-' + [[${qr.id}]]), {
+                    text: 'CAMPUS_GUIDE:QR:' + [[${qr.codigo}]], width: 160, height: 160
+                });
+            </script>
+        </div>
+    </div>
+    <div th:if="${#lists.isEmpty(qrcodes)}" class="alert alert-warning">Nenhum QR Code cadastrado.</div>
+</main>
+<script>
+function imprimir(id) {
+    const cartao = document.getElementById('qr-' + id).closest('.qr-card');
+    const janela = window.open('', '_blank');
+    janela.document.write('<html><head><title>QR Code</title></head><body style="font-family:Arial;text-align:center;padding:30px">' + cartao.innerHTML + '</body></html>');
+    janela.document.close(); janela.focus(); janela.print();
+}
+</script>
+</body>
+</html>

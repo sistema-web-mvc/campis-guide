@@ -5,16 +5,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
 public class Estudante {
-
-    @Positive(message = "O ID do estudante deve ser um número positivo.")
+    @Positive(message = "O ID do estudante deve ser positivo.")
     private Long id;
 
     @NotBlank(message = "O nome é obrigatório.")
@@ -30,11 +23,24 @@ public class Estudante {
     @Size(max = 100, message = "O e-mail deve ter no máximo 100 caracteres.")
     private String email;
 
-    @NotBlank(message = "A senha é obrigatória.")
-    @Size(min = 6, max = 255, message = "A senha deve ter no mínimo 6 caracteres.")
-    private String senha;
-
     @NotBlank(message = "O curso é obrigatório.")
     @Size(min = 3, max = 100, message = "O curso deve ter entre 3 e 100 caracteres.")
     private String curso;
+
+    public Estudante() {}
+
+    public Estudante(Long id, String nome, String matricula, String email, String curso) {
+        this.id = id; this.nome = nome; this.matricula = matricula; this.email = email; this.curso = curso;
+    }
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getNome() { return nome; }
+    public void setNome(String nome) { this.nome = nome; }
+    public String getMatricula() { return matricula; }
+    public void setMatricula(String matricula) { this.matricula = matricula; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    public String getCurso() { return curso; }
+    public void setCurso(String curso) { this.curso = curso; }
 }

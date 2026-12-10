@@ -1,0 +1,14 @@
+* { box-sizing: border-box; }
+        body { margin: 0; font-family: Arial, sans-serif; background: #f2f5f9; color: #174b75; }
+        header { min-height: 75px; display:flex; align-items:center; justify-content:space-between; padding: 12px 35px; background:white; }
+        .logo { font-size:25px; font-weight:bold; color:#174b75; text-decoration:none; }
+        .logo span { color:#35a7a0; }
+        main { max-width:850px; margin:35px auto; padding:0 20px 35px; }
+        .painel { background:white; border-radius:15px; padding:28px; box-shadow:0 4px 15px #00000012; }
+        .botao-principal { background:#174b75; color:white; border:0; border-radius:9px; padding:11px 18px; }
+        .botao-principal:hover { background:#35a7a0; color:white; }
+        .botao-camera { border:1px solid #35a7a0; color:#174b75; background:white; border-radius:9px; padding:10px 15px; white-space:nowrap; }
+        .botao-camera:hover { background:#eaf7f6; }
+        #leitor { display:none; max-width:380px; margin:18px auto; }
+        #mensagem { min-height:24px; }
+        @media(max-width:600px) { header {padding:12px 18px;} main {padding:0 12px 25px;} .painel {padding:20px;} }

@@ -14,12 +14,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import br.edu.iftm.campisguide.model.Estudante;
 import br.edu.iftm.campisguide.service.EstudanteService;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 
 @Controller
 @RequestMapping("/estudantes")
-@RequiredArgsConstructor
 public class EstudanteController {
+    public EstudanteController(EstudanteService estudanteService) {
+        this.estudanteService = estudanteService;
+    }
+
 
     private final EstudanteService estudanteService;
 
@@ -58,8 +60,8 @@ public class EstudanteController {
 
             if (novo) {
                 redirectAttributes.addFlashAttribute(
-                        "mensagem", "Cadastro realizado com sucesso! Faça login para continuar.");
-                return "redirect:/login";
+                        "mensagem", "Cadastro realizado com sucesso!");
+                return "redirect:/estudantes/listar";
             } else {
                 redirectAttributes.addFlashAttribute(
                         "mensagem", "Estudante atualizado com sucesso!");

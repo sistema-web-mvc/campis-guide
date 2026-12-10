@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecalho('Encontrar sala - Campis Guide', '/css/encontrar-sala.css')}"></head>
+<body>
+<header>
+    <a class="logo" th:href="@{/}">Campi's <span>Guide</span></a>
+    <a th:href="@{/}" class="text-decoration-none" style="color:#174b75">Voltar ao mapa</a>
+</header>
+<main>
+    <div class="text-center mb-4">
+        <h2>Encontrar sala</h2>
+        <p class="text-secondary">Informe sua localização e escolha para onde deseja ir.</p>
+    </div>
+
+    <section class="painel">
+        <form th:action="@{/rota}" method="get" id="formRota">
+            <label for="origemId" class="form-label fw-semibold">Local de origem</label>
+            <div class="input-group mb-2">
+                <select class="form-select" id="origemId" name="origemId" required>
+                    <option value="">Selecione onde você está</option>
+                    <option th:each="local : ${locais}" th:value="${local.id}"
+                            th:text="|${local.nome} (ID: ${local.id})|"></option>
+                </select>
+                <button class="botao-camera" type="button" onclick="abrirCamera()" title="Ler QR Code">
+                    <span aria-hidden="true">📷</span> Ler QR Code
+                </button>
+            </div>
+            <div class="mb-4">
+                <label for="idOrigem" class="form-label small text-secondary">Ou informe o ID de identificação do local</label>
+                <input type="number" min="1" class="form-control" id="idOrigem" placeholder="Ex.: 1">
+            </div>
+
+            <label for="destinoId" class="form-label fw-semibold">Local de destino</label>
+            <select class="form-select mb-4" id="destinoId" name="destinoId" required>
+                <option value="">Selecione para onde deseja ir</option>
+                <option th:each="local : ${locais}" th:value="${local.id}"
+                        th:text="|${local.nome} (ID: ${local.id})|"></option>
+            </select>
+
+            <div class="d-grid">
+                <button class="botao-principal" type="submit">Calcular rota</button>
+            </div>
+        </form>
+        <div id="leitor"></div>
+        <p id="mensagem" class="text-center mt-3 mb-0" aria-live="polite"></p>
+        <div class="text-center mt-2">
+            <a th:href="@{/qrcodes}" class="small">Consultar os QR Codes cadastrados</a>
+        </div>
+    </section>
+</main>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script>
+    const selectOrigem = document.getElementById('origemId');
+    const campoId = document.getElementById('idOrigem');
+    const mensagem = document.getElementById('mensagem');
+    const elementoLeitor = document.getElementById('leitor');
+    let leitor = null;
+
+    // Permite preencher a origem pelo ID, sem precisar abrir a lista.
+    campoId.addEventListener('input', () => {
+        const id = campoId.value.trim();
+        if (!id) return;
+        const opcao = Array.from(selectOrigem.options).find(item => item.value === id);
+        if (opcao) {
+            selectOrigem.value = id;
+            mensagem.textContent = 'Local de origem identificado: ' + opcao.textContent + '.';
+            mensagem.className = 'text-center mt-3 mb-0 text-success';
+        } else {
+            selectOrigem.value = '';
+            mensagem.textContent = 'Não existe um local cadastrado com esse ID.';
+            mensagem.className = 'text-center mt-3 mb-0 text-danger';
+        }
+    });
+
+    selectOrigem.addEventListener('change', () => {
+        campoId.value = selectOrigem.value;
+        mensagem.textContent = '';
+    });
+
+    async function abrirCamera() {
+        if (!window.Html5Qrcode) {
+            mensagem.textContent = 'Não foi possível carregar o leitor de QR Code. Verifique sua conexão.';
+            mensagem.className = 'text-center mt-3 mb-0 text-danger';
+            return;
+        }
+        elementoLeitor.style.display = 'block';
+        if (leitor) return;
+
+        leitor = new Html5Qrcode('leitor');
+        try {
+            await leitor.start({ facingMode: 'environment' }, { fps: 10, qrbox: 230 }, async codigo => {
+                const correspondencia = codigo.trim().match(/^CAMPUS_GUIDE:QR:([A-Z0-9-]+)$/i);
+                if (!correspondencia) {
+                    mensagem.textContent = 'QR Code inválido. Leia um dos códigos cadastrados no Campis Guide.';
+                    mensagem.className = 'text-center mt-3 mb-0 text-danger';
+                    return;
+                }
+                try {
+                    const resposta = await fetch('/api/qrcodes/validar?codigo=' + encodeURIComponent(correspondencia[1]));
+                    const dados = await resposta.json();
+                    if (!resposta.ok) throw new Error(dados.mensagem || 'QR Code não cadastrado.');
+                    const id = String(dados.id);
+                    const opcao = Array.from(selectOrigem.options).find(item => item.value === id);
+                    if (!opcao) throw new Error('O local identificado não está disponível na lista.');
+                    selectOrigem.value = id;
+                    campoId.value = id;
+                    mensagem.textContent = 'Local identificado: ' + dados.nome + '. Agora escolha o destino.';
+                    mensagem.className = 'text-center mt-3 mb-0 text-success';
+                    await fecharCamera();
+                } catch (erro) {
+                    mensagem.textContent = erro.message;
+                    mensagem.className = 'text-center mt-3 mb-0 text-danger';
+                }
+            }, () => {});
+        } catch (erro) {
+            mensagem.textContent = 'Não foi possível acessar a câmera. Permita o acesso e use HTTPS ou localhost.';
+            mensagem.className = 'text-center mt-3 mb-0 text-danger';
+            leitor = null;
+        }
+    }
+
+    async function fecharCamera() {
+        if (!leitor) return;
+        try {
+            await leitor.stop();
+            leitor.clear();
+        } catch (erro) {
+            // O leitor pode já ter sido encerrado pelo navegador.
+        }
+        leitor = null;
+        elementoLeitor.style.display = 'none';
+    }
+</script>
+</body>
+</html>

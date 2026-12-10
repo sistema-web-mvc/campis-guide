@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: cabecalho('Sua rota - Campis Guide', '/css/rota.css')}"></head>
+<body>
+<header class="py-3"><div class="container d-flex justify-content-between align-items-center">
+    <a th:href="@{/}" class="text-white text-decoration-none fw-bold fs-4">Campi's Guide</a>
+    <a th:href="@{/encontrar-sala}" class="text-white">Nova busca</a>
+</div></header>
+<main class="container py-4">
+    <section class="painel mb-4">
+        <h2 class="mb-3">Sua rota</h2>
+        <div class="row g-3">
+            <div class="col-md-6"><small class="text-secondary">VOCÊ ESTÁ AQUI</small><h5 th:text="${resultado.origem.nome}"></h5></div>
+            <div class="col-md-6"><small class="text-secondary">DESTINO</small><h5 th:text="${resultado.destino.nome}"></h5></div>
+        </div>
+        <div th:if="${resultado.encontrada()}">
+<p class="alert alert-success mb-3">
+    Rota encontrada! Distância total:
+    <strong th:text="${#numbers.formatDecimal(resultado.distanciaTotal / 100.0, 1, 2)} + ' m'"></strong>.
+</p>  <div class="legenda mb-3"><span><i class="bolinha inicio"></i> Você está aqui</span><span><i class="bolinha trajeto"></i> Caminho</span><span><i class="bolinha fim"></i> Destino</span></div>
+            <div class="area-mapa" id="areaMapa" th:if="${coordenadasCompletas}">
+                <div class="mapa-transformado" id="mapaTransformado">
+                    <img id="planta" th:src="@{/img/planta-campus.webp}" alt="Planta baixa do campus" draggable="false">
+                    <svg id="camadaRota" aria-label="Rota desenhada sobre a planta"></svg>
+                </div>
+            </div>
+            <div th:unless="${coordenadasCompletas}" class="alert alert-warning">
+                O caminho foi calculado, mas ainda precisamos cadastrar as coordenadas dos locais da rota na planta para desenhar a linha corretamente. Não colocamos pontos fictícios para não mostrar um caminho errado.
+            </div>
+            <h5 class="mt-4">Passo a passo</h5>
+            <ol class="list-group list-group-numbered">
+                <li class="list-group-item" th:each="local : ${resultado.locais}">
+                    <span th:text="${local.nome}"></span>
+                    <small class="text-muted" th:text="| — ${local.tipo}, andar ${local.andar}|"></small>
+                </li>
+            </ol>
+        </div>
+        <div th:unless="${resultado.encontrada()}" class="alert alert-warning mt-3">
+            Ainda não existe um caminho cadastrado entre esses locais. É necessário cadastrar as conexões e suas distâncias reais.
+        </div>
+        <a th:href="@{/encontrar-sala}" class="btn btn-primary mt-3">Nova busca</a>
+    </section>
+</main>
+<div id="pontosRota" hidden>
+    <span th:each="ponto : ${pontosDesenho}" th:attr="data-x=${ponto.x},data-y=${ponto.y},data-nome=${ponto.nome},data-tipo=${ponto.tipo}"></span>
+</div>
+<script>
+const imagem = document.getElementById('planta');
+const svg = document.getElementById('camadaRota');
+const mapa = document.getElementById('mapaTransformado');
+const area = document.getElementById('areaMapa');
+if (imagem && svg && mapa && area) {
+    function desenharRota() {
+        if (!imagem.naturalWidth || !imagem.naturalHeight) return;
+        const largura = imagem.naturalWidth, altura = imagem.naturalHeight;
+        svg.setAttribute('viewBox', `0 0 ${largura} ${altura}`);
+        const pontos = Array.from(document.querySelectorAll('#pontosRota span')).map(el => ({
+            x: Number(el.dataset.x) / 100 * largura,
+            y: Number(el.dataset.y) / 100 * altura,
+            nome: el.dataset.nome, tipo: el.dataset.tipo
+        }));
+        if (pontos.length < 2) return;
+        const ns = 'http://www.w3.org/2000/svg';
+        const linha = document.createElementNS(ns, 'polyline');
+        linha.setAttribute('points', pontos.map(p => `${p.x},${p.y}`).join(' '));
+        linha.setAttribute('fill', 'none'); linha.setAttribute('stroke', '#1677e8');
+        linha.setAttribute('stroke-width', '13');
+        linha.setAttribute('stroke-linecap', 'round'); linha.setAttribute('stroke-linejoin', 'round');
+        svg.appendChild(linha);
+        pontos.forEach((p, i) => {
+            const circulo = document.createElementNS(ns, 'circle');
+            circulo.setAttribute('cx', p.x); circulo.setAttribute('cy', p.y);
+            circulo.setAttribute('r', p.tipo === 'intermediario' ? 7 : 15);
+            circulo.setAttribute('fill', p.tipo === 'inicio' ? '#20a464' : (p.tipo === 'fim' ? '#e5484d' : '#1677e8'));
+            circulo.setAttribute('stroke', 'white'); circulo.setAttribute('stroke-width', '4'); svg.appendChild(circulo);
+            if (p.tipo === 'inicio' || p.tipo === 'fim') {
+                const texto = document.createElementNS(ns, 'text');
+                texto.setAttribute('x', p.x + 20); texto.setAttribute('y', p.y - 18);
+                texto.setAttribute('font-size', '27'); texto.setAttribute('font-weight', 'bold');
+                texto.setAttribute('fill', '#174b75'); texto.setAttribute('stroke', 'white'); texto.setAttribute('stroke-width', '6');
+                texto.setAttribute('paint-order', 'stroke'); texto.textContent = p.tipo === 'inicio' ? 'Você está aqui' : 'Destino';
+                svg.appendChild(texto);
+            }
+        });
+    }
+    if (imagem.complete) desenharRota(); else imagem.addEventListener('load', desenharRota);
+    let x=0,y=0,zoom=1,arrastando=false,ix=0,iy=0;
+    function atualizar(){mapa.style.transform=`translate(-50%,-50%) translate(${x}px,${y}px) scale(${zoom})`;}
+    area.addEventListener('pointerdown',e=>{arrastando=true;ix=e.clientX-x;iy=e.clientY-y;area.setPointerCapture(e.pointerId);});
+    area.addEventListener('pointermove',e=>{if(!arrastando)return;x=e.clientX-ix;y=e.clientY-iy;atualizar();});
+    ['pointerup','pointercancel'].forEach(ev=>area.addEventListener(ev,()=>arrastando=false));
+    area.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.5,Math.min(3,zoom+(e.deltaY<0?.1:-.1)));atualizar();},{passive:false});
+}
+</script>
+</body>
+</html>
